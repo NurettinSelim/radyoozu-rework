@@ -15,7 +15,7 @@ type NextUpLineProps = {
 export function NextUpLine({ className }: NextUpLineProps) {
   const locale = useLocale();
   const t = useTranslations("Player");
-  const { nextUp, now, clock } = useLivePlayer();
+  const { nextUp, clock } = useLivePlayer();
   const relativeFormatter = useMemo(
     () => new Intl.RelativeTimeFormat(locale, { numeric: "always" }),
     [locale],
@@ -38,12 +38,7 @@ export function NextUpLine({ className }: NextUpLineProps) {
     return { weekday, time };
   }, [locale, nextUp]);
 
-  if (
-    nextUp === null ||
-    formattedStart === null ||
-    clock === null ||
-    now?.status === "onair"
-  ) {
+  if (nextUp === null || formattedStart === null || clock === null) {
     return null;
   }
 
@@ -142,14 +137,14 @@ type ReminderActionsProps = {
 
 export function ReminderActions({ variant }: ReminderActionsProps) {
   const t = useTranslations("Player");
-  const { nextUp, now } = useLivePlayer();
+  const { nextUp } = useLivePlayer();
 
-  if (nextUp === null || now?.status === "onair") return null;
+  if (nextUp === null) return null;
 
   const hero = variant === "hero";
 
   return (
-    <div className={cn("flex items-center", hero ? "mt-3 gap-2" : "gap-1")}>
+    <div className={cn("flex items-center", hero ? "-ml-2.5 mt-1 gap-2" : "gap-1")}>
       <ProgramReminderBell slug={nextUp.slug} showLabel={hero} />
       <Button
         render={

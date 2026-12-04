@@ -23,7 +23,6 @@ export function MiniPlayer() {
     volume,
     now,
     fallbackTitle,
-    nextUp,
     toggle,
     toggleMuted,
   } = useLivePlayer();
@@ -31,7 +30,7 @@ export function MiniPlayer() {
   // The home page already shows the full hero player.
   if (pathname === "/") return null;
 
-  const isOnline = now?.status === "onair";
+  const isOnline = now?.status === "online";
   const showMuteIcon = muted || volume === 0;
 
   return (
@@ -100,9 +99,7 @@ export function MiniPlayer() {
             <p className="mt-0.5 truncate text-sm font-medium leading-tight">
               {now?.title || fallbackTitle}
             </p>
-            {!isOnline && nextUp ? (
-              <NextUpLine className="mt-0.5 truncate text-xs" />
-            ) : null}
+            <NextUpLine className="mt-0.5 truncate text-xs" />
           </div>
 
           <ReminderActions variant="mini" />
