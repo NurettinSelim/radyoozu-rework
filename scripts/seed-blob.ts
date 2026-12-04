@@ -16,9 +16,12 @@ const PAYLOADS: Record<ContentKey, unknown> = {
 };
 
 async function main() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  // Same token as writeContent(): BLOB_READ_WRITE_TOKEN is the secrets store
+  // in production; the content store's token has its own name.
+  const token = process.env.CONTENT_BLOB_RW_TOKEN ?? process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
     console.error(
-      "BLOB_READ_WRITE_TOKEN missing. Run `vercel link` then `vercel env pull .env.local`.",
+      "CONTENT_BLOB_RW_TOKEN / BLOB_READ_WRITE_TOKEN missing. Run `vercel link` then `vercel env pull .env.local`.",
     );
     process.exit(1);
   }
@@ -28,6 +31,7 @@ async function main() {
     const path = BLOB_PATHS[key as ContentKey];
     const result = await put(path, JSON.stringify(payload, null, 2), {
       access: "public",
+      token,
       contentType: "application/json",
       addRandomSuffix: false,
       allowOverwrite: true,
