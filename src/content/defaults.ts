@@ -86,6 +86,20 @@ export const DEFAULT_PROGRAMS: Program[] = [
     accentTo: "#bb205d",
   },
   {
+    slug: "freak-pilavi",
+    title: "Freak Pilavı",
+    tagline: "Ucubeliğin bereketli toprağından, muhabbetin en tane tane hâli.",
+    description:
+      "Her çarşamba 22.00-23.00 arası bir kaşık ucubelik, bir kase dolusu hikâye.",
+    day: "Çarşamba",
+    startHour: 22,
+    endHour: 23,
+    hosts: ["Sude Dönmezer"],
+    instagramHandle: "freak_pilavi",
+    accentFrom: "#3b1f4a",
+    accentTo: "#c9a227",
+  },
+  {
     slug: "yedek-kulubesi",
     title: "Yedek Kulübesi",
     tagline: "Kampüsün spor gündemi, kulübeden canlı.",
@@ -186,7 +200,7 @@ export const DEFAULT_SITE: Site = {
 
 export const DEFAULT_SCHEDULE_WINDOW: ScheduleWindow = {
   startHour: 18,
-  endHour: 22,
+  endHour: 23,
   days: [
     { key: "Pazartesi", label: "Pazartesi", short: "Pzt" },
     { key: "Salı", label: "Salı", short: "Sal" },

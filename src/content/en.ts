@@ -119,6 +119,11 @@ export const EN_PROGRAM_TRANSLATIONS: Record<
     description:
       "A long-form Wednesday conversation spanning current events, pop culture, campus life, and absurd ideas.",
   },
+  "freak-pilavi": {
+    tagline: "A spoonful of freak, a bowl full of stories.",
+    description:
+      "Every Wednesday 22:00-23:00: a spoonful of freak, a bowl full of stories.",
+  },
   "yedek-kulubesi": {
     tagline: "Campus sports talk, live from the bench.",
     description:
