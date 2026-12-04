@@ -17,7 +17,10 @@ import { DAY_KEYS, type DayKey } from "@/content/schema";
 import { nextOccurrence } from "@/lib/next-broadcast";
 
 export type NowPlaying = {
-  status: "onair" | "offline" | string;
+  status: "online" | "offline" | string;
+  // True while a broadcaster streams a show to the station; false while
+  // Radio.co's automated playlist is on.
+  live: boolean;
   title: string;
   artworkUrl?: string;
 };
@@ -32,7 +35,7 @@ const REMINDER_LEAD_MS = 10 * 60_000;
 
 type Brand = { prefix: string; accent: string };
 
-type Stream = { url: string; apiBase: string };
+type Stream = { url: string; apiBase: string; stationId: string };
 
 type PlaybackStatus =
   | "idle"
@@ -97,14 +100,20 @@ type LivePlayerContextValue = {
   changeVolume: (v: number) => void;
 };
 
-async function fetchNowPlaying(apiBase: string): Promise<NowPlaying | null> {
+async function fetchNowPlaying(
+  apiBase: string,
+  stationId: string,
+): Promise<NowPlaying | null> {
   try {
     const [statusRes, trackRes] = await Promise.all([
-      fetch(`${apiBase}/status`, { cache: "no-store" }),
+      fetch(`https://public.radio.co/stations/${stationId}/status`, {
+        cache: "no-store",
+      }),
       fetch(`${apiBase}/track/current`, { cache: "no-store" }),
     ]);
     const statusJson = (await statusRes.json()) as {
-      data?: { status?: string };
+      status?: string;
+      source?: { type?: string | null } | null;
     };
     const trackJson = (await trackRes.json()) as {
       data?: {
@@ -117,7 +126,8 @@ async function fetchNowPlaying(apiBase: string): Promise<NowPlaying | null> {
       trackJson.data?.artwork_urls?.large ??
       trackJson.data?.artwork_urls?.standard;
     return {
-      status: statusJson.data?.status ?? "offline",
+      status: statusJson.status ?? "offline",
+      live: statusJson.source?.type === "live",
       title,
       artworkUrl,
     };
@@ -213,8 +223,11 @@ export function LivePlayerProvider({
     };
   }, []);
 
+  const live = now?.live;
   const nextUp = useMemo(() => {
-    if (clock === null) return null;
+    // Announce the next show only once Radio.co reports the automated playlist:
+    // nothing during a live broadcast or before the first status response.
+    if (clock === null || live !== false) return null;
     const occurrence = nextOccurrence(upcoming, clock);
     if (occurrence === null) return null;
     return {
@@ -222,7 +235,7 @@ export function LivePlayerProvider({
       title: occurrence.item.title,
       start: occurrence.start,
     };
-  }, [clock, upcoming]);
+  }, [clock, live, upcoming]);
 
   useEffect(() => {
     if (clock === null) return;
@@ -346,12 +359,13 @@ export function LivePlayerProvider({
     let intervalId: ReturnType<typeof setInterval> | null = null;
 
     const load = async () => {
-      const data = await fetchNowPlaying(stream.apiBase);
+      const data = await fetchNowPlaying(stream.apiBase, stream.stationId);
       if (!active || !data) return;
       setNow((prev) => {
         if (
           prev &&
           prev.status === data.status &&
+          prev.live === data.live &&
           prev.title === data.title &&
           prev.artworkUrl === data.artworkUrl
         ) {
@@ -390,7 +404,7 @@ export function LivePlayerProvider({
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [stream.apiBase]);
+  }, [stream.apiBase, stream.stationId]);
 
   const setAudioRef = useCallback((el: HTMLAudioElement | null) => {
     audioRef.current = el;
