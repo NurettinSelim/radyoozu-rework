@@ -131,12 +131,50 @@ export function ProgramReminderBell({
   );
 }
 
+type ProgramCalendarLinkProps = {
+  slug: string;
+  showLabel?: boolean;
+  className?: string;
+};
+
+export function ProgramCalendarLink({
+  slug,
+  showLabel = false,
+  className,
+}: ProgramCalendarLinkProps) {
+  const t = useTranslations("Player");
+
+  return (
+    <Button
+      render={
+        <a
+          download
+          href={`/api/reminder/ics?slug=${encodeURIComponent(slug)}`}
+        />
+      }
+      nativeButton={false}
+      variant="ghost"
+      size={showLabel ? "sm" : "icon-sm"}
+      aria-label={t("addToCalendar")}
+      className={cn(
+        "relative text-foreground/55 hover:text-foreground",
+        showLabel
+          ? "min-h-10"
+          : "after:absolute after:left-1/2 after:top-1/2 after:size-10 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+        className,
+      )}
+    >
+      <CalendarPlus className="size-4" />
+      {showLabel ? t("addToCalendar") : null}
+    </Button>
+  );
+}
+
 type ReminderActionsProps = {
   variant: "hero" | "mini";
 };
 
 export function ReminderActions({ variant }: ReminderActionsProps) {
-  const t = useTranslations("Player");
   const { nextUp } = useLivePlayer();
 
   if (nextUp === null) return null;
@@ -146,27 +184,7 @@ export function ReminderActions({ variant }: ReminderActionsProps) {
   return (
     <div className={cn("flex items-center", hero ? "-ml-2.5 mt-1 gap-2" : "gap-1")}>
       <ProgramReminderBell slug={nextUp.slug} showLabel={hero} />
-      <Button
-        render={
-          <a
-            download
-            href={`/api/reminder/ics?slug=${encodeURIComponent(nextUp.slug)}`}
-          />
-        }
-        nativeButton={false}
-        variant="ghost"
-        size={hero ? "sm" : "icon-sm"}
-        aria-label={t("addToCalendar")}
-        className={cn(
-          "relative text-foreground/55 hover:text-foreground",
-          hero
-            ? "min-h-10"
-            : "after:absolute after:left-1/2 after:top-1/2 after:size-10 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
-        )}
-      >
-        <CalendarPlus className="size-4" />
-        {hero ? t("addToCalendar") : null}
-      </Button>
+      <ProgramCalendarLink slug={nextUp.slug} showLabel={hero} />
     </div>
   );
 }

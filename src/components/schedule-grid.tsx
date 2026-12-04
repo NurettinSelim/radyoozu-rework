@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { InstagramIcon } from "@/components/icons";
-import { ProgramReminderBell } from "@/components/next-up";
+import { ProgramCalendarLink, ProgramReminderBell } from "@/components/next-up";
 import type { DayKey } from "@/content/schema";
 import type { Program } from "@/content/programs";
 import type { ScheduleWindow } from "@/content/schedule-window";
@@ -234,28 +234,31 @@ export function ScheduleGrid({
                 className="pointer-events-none absolute -top-14 -right-10 h-40 w-40 rounded-full opacity-35 blur-2xl transition group-hover:opacity-55"
                 style={accentStyle(p)}
               />
-              <ProgramReminderBell
-                slug={p.slug}
-                className="absolute top-3 right-3 z-20"
-              />
               <div className="relative flex flex-1 flex-col">
-                <div className="flex items-center gap-2 pr-8">
-                  <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] tabular-nums text-foreground/55">
-                    {formatRange(p)}
-                  </span>
-                  {isLive && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-widest text-primary">
-                      <span className="size-1 animate-pulse rounded-full bg-primary" />
-                      {liveLabel ?? t("liveLabel")}
+                {/* Floated so the time, title and tagline wrap around the actions. */}
+                <div>
+                  <div className="relative z-20 float-right -mt-1 -mr-1 ml-2 flex flex-col gap-1">
+                    <ProgramReminderBell slug={p.slug} />
+                    <ProgramCalendarLink slug={p.slug} />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] tabular-nums text-foreground/55">
+                      {formatRange(p)}
                     </span>
-                  )}
+                    {isLive && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-widest text-primary">
+                        <span className="size-1 animate-pulse rounded-full bg-primary" />
+                        {liveLabel ?? t("liveLabel")}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-1.5 text-[1.05rem] font-semibold leading-[1.15] tracking-tight text-balance text-foreground">
+                    {p.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-snug text-foreground/65">
+                    {p.tagline}
+                  </p>
                 </div>
-                <h3 className="mt-1.5 pr-8 text-[1.05rem] font-semibold leading-[1.15] tracking-tight text-balance text-foreground">
-                  {p.title}
-                </h3>
-                <p className="mt-1 text-xs leading-snug text-foreground/65">
-                  {p.tagline}
-                </p>
                 <p className="mt-auto pt-2 text-[11px] leading-tight text-foreground/50">
                   {p.hosts.join(", ")}
                 </p>
