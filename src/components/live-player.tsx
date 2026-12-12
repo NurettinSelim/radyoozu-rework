@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { ListMusic, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function LivePlayer() {
     muted,
     volume,
     now,
+    playlist,
     fallbackTitle,
     nextUp,
     toggle,
@@ -94,6 +95,13 @@ export function LivePlayer() {
           <h2 className="mt-1 line-clamp-2 text-lg font-semibold leading-tight text-balance sm:text-xl">
             {now?.title || fallbackTitle}
           </h2>
+          {playlist ? (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
+              <ListMusic aria-hidden className="size-3.5 shrink-0" />
+              <span className="sr-only">{t("playlist")}: </span>
+              <span className="truncate">{playlist}</span>
+            </p>
+          ) : null}
           <p
             aria-live="polite"
             className="mt-0.5 truncate text-sm text-foreground/60"

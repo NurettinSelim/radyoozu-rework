@@ -22,6 +22,7 @@ export function MiniPlayer() {
     muted,
     volume,
     now,
+    playlist,
     fallbackTitle,
     toggle,
     toggleMuted,
@@ -73,7 +74,7 @@ export function MiniPlayer() {
             <div className="flex items-center gap-1.5">
               <span
                 className={cn(
-                  "inline-flex h-1.5 w-1.5 rounded-full",
+                  "inline-flex h-1.5 w-1.5 shrink-0 rounded-full",
                   isOnline ? "bg-emerald-400" : "bg-[#f4eaca]",
                 )}
               >
@@ -84,7 +85,7 @@ export function MiniPlayer() {
                   )}
                 />
               </span>
-              <span className="text-[10px] font-medium uppercase tracking-widest text-foreground/60">
+              <span className="shrink-0 text-[10px] font-medium uppercase tracking-widest text-foreground/60">
                 {isPlaying
                   ? t("nowPlaying")
                   : isReconnecting
@@ -95,6 +96,13 @@ export function MiniPlayer() {
                         ? t("live")
                         : t("offair")}
               </span>
+              {playlist ? (
+                <span className="min-w-0 truncate text-[10px] font-medium text-foreground/60">
+                  <span aria-hidden className="mr-1.5">·</span>
+                  <span className="sr-only">{t("playlist")}: </span>
+                  {playlist}
+                </span>
+              ) : null}
             </div>
             <p className="mt-0.5 truncate text-sm font-medium leading-tight">
               {now?.title || fallbackTitle}
