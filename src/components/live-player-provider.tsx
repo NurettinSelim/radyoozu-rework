@@ -32,6 +32,11 @@ const STALL_WATCHDOG_MS = 8_000;
 const REMINDERS_STORAGE_KEY = "radyoozu.reminders";
 const FIRED_STORAGE_KEY = "radyoozu.reminders.fired";
 const REMINDER_LEAD_MS = 10 * 60_000;
+// 15 polls × 20 s = the Radio.co schedule is re-read every 5 minutes.
+const PLAYLIST_REFRESH_POLLS = 15;
+// Station staff prefix playlist names with "<day> <HH-HH> · " for their own
+// bookkeeping (e.g. "Cum 18-24 · Hafta sonu house"); listeners see the rest.
+const PLAYLIST_PREFIX = /^\S+ \d{2}-\d{2} \u00b7 /u;
 
 type Brand = { prefix: string; accent: string };
 
@@ -50,6 +55,8 @@ export type UpcomingProgram = {
   day: DayKey;
   startHour: number;
 };
+
+type PlaylistEvent = { startMs: number; endMs: number; name: string };
 
 function isUpcomingProgram(value: unknown): value is UpcomingProgram {
   if (!value || typeof value !== "object") return false;
@@ -87,6 +94,7 @@ type LivePlayerContextValue = {
   muted: boolean;
   volume: number;
   now: NowPlaying | null;
+  playlist: string | null;
   upcoming: UpcomingProgram[];
   nextUp: { slug: string; title: string; start: Date } | null;
   clock: Date | null;
@@ -136,6 +144,42 @@ async function fetchNowPlaying(
   }
 }
 
+async function fetchPlaylistEvents(
+  stationId: string,
+): Promise<PlaylistEvent[] | null> {
+  try {
+    const res = await fetch(
+      `https://public.radio.co/stations/${stationId}/embed/schedule`,
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as { data?: unknown };
+    if (!Array.isArray(json.data)) return null;
+    const events: PlaylistEvent[] = [];
+    for (const item of json.data as Array<{
+      start?: unknown;
+      end?: unknown;
+      playlist?: { name?: unknown } | null;
+    } | null>) {
+      const rawName = item?.playlist?.name;
+      if (
+        typeof rawName !== "string" ||
+        typeof item?.start !== "string" ||
+        typeof item.end !== "string"
+      ) {
+        continue;
+      }
+      const startMs = Date.parse(item.start);
+      const endMs = Date.parse(item.end);
+      const name = rawName.replace(PLAYLIST_PREFIX, "").trim();
+      if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || !name) continue;
+      events.push({ startMs, endMs, name });
+    }
+    return events;
+  } catch {
+    return null;
+  }
+}
+
 const LivePlayerContext = createContext<LivePlayerContextValue | null>(null);
 
 type Props = {
@@ -165,6 +209,7 @@ export function LivePlayerProvider({
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(INITIAL_VOLUME);
   const [now, setNow] = useState<NowPlaying | null>(null);
+  const [playlistEvents, setPlaylistEvents] = useState<PlaylistEvent[]>([]);
   const [upcoming, setUpcoming] = useState(initialUpcoming);
   const [clock, setClock] = useState<Date | null>(null);
   const [reminders, setReminders] = useState<string[]>([]);
@@ -236,6 +281,21 @@ export function LivePlayerProvider({
       start: occurrence.start,
     };
   }, [clock, live, upcoming]);
+
+  const online = now?.status === "online";
+  const playlist = useMemo(() => {
+    // Radio.co names the playlist only in its schedule. A live broadcaster
+    // overrides the scheduled event, so show it for the automated source only.
+    if (clock === null || live !== false || !online) return null;
+    const nowMs = clock.getTime();
+    let current: PlaylistEvent | null = null;
+    for (const event of playlistEvents) {
+      if (event.startMs > nowMs || nowMs >= event.endMs) continue;
+      // Overlapping events: the one that started last is the one on air.
+      if (current === null || event.startMs > current.startMs) current = event;
+    }
+    return current?.name ?? null;
+  }, [clock, live, online, playlistEvents]);
 
   useEffect(() => {
     if (clock === null) return;
@@ -357,8 +417,23 @@ export function LivePlayerProvider({
   useEffect(() => {
     let active = true;
     let intervalId: ReturnType<typeof setInterval> | null = null;
+    let polls = 0;
+    let hasPlaylists = false;
+
+    const loadPlaylists = async () => {
+      const events = await fetchPlaylistEvents(stream.stationId);
+      if (!active || !events) return;
+      hasPlaylists = true;
+      setPlaylistEvents(events);
+    };
 
     const load = async () => {
+      // The schedule rarely changes: refresh every PLAYLIST_REFRESH_POLLS polls,
+      // retrying on each poll until the first response lands.
+      if (!hasPlaylists || polls % PLAYLIST_REFRESH_POLLS === 0) {
+        void loadPlaylists();
+      }
+      polls += 1;
       const data = await fetchNowPlaying(stream.apiBase, stream.stationId);
       if (!active || !data) return;
       setNow((prev) => {
@@ -707,6 +782,7 @@ export function LivePlayerProvider({
     muted,
     volume,
     now,
+    playlist,
     upcoming,
     nextUp,
     clock,
