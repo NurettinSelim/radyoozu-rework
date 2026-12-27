@@ -21,6 +21,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # Runs with a write token in dependabot-auto-merge.yml, and a bump PR would
+      # execute the new version before review. Update this pin by hand.
+      - dependency-name: "dependabot/fetch-metadata"
     cooldown:
       default-days: 7
     groups:
