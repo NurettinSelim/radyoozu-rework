@@ -1,0 +1,14 @@
+name: tmp alert probe
+on: pull_request
+permissions:
+  contents: write
+  pull-requests: write
+  vulnerability-alerts: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh api graphql -f query='{repository(owner:"NurettinSelim",name:"radyoozu-rework"){vulnerabilityAlerts(first:100){totalCount nodes{vulnerableManifestFilename vulnerableManifestPath vulnerableRequirements state securityVulnerability{package{name}} securityAdvisory{cvss{score} ghsaId}}}}}' --jq '.data.repository.vulnerabilityAlerts | {totalCount, first: .nodes[0]}'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
