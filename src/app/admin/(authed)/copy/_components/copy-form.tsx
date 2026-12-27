@@ -120,10 +120,10 @@ export function CopyForm({ initial }: { initial: Copy }) {
         </div>
         <Field
           label="Telefon notu"
-          hint="Telefon numarasının hemen altında görünür; sonuna e-posta adresi bağlantı olarak eklenir"
-          error={errors.iletisim?.phoneNote?.message}
+          hint="Telefon numarasının hemen altında görünür"
+          error={errors.iletisim?.phoneNotice?.message}
         >
-          <Textarea rows={2} {...form.register("iletisim.phoneNote")} />
+          <Textarea rows={2} {...form.register("iletisim.phoneNotice")} />
         </Field>
         <Field label="Instagram kartı başlık" error={errors.iletisim?.instagram?.heading?.message}>
           <Input {...form.register("iletisim.instagram.heading")} />
