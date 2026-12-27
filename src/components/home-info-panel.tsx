@@ -53,6 +53,9 @@ export async function HomeInfoPanel() {
                 <Phone className="size-3.5 opacity-70" />
                 {site.phone}
               </TrackedLink>
+              <p className="mt-1 max-w-xs pl-5.5 text-xs text-pretty text-foreground/60">
+                {copy.iletisim.phoneNotice}
+              </p>
             </li>
             <li>
               <TrackedLink

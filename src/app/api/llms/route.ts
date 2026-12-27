@@ -1,11 +1,14 @@
+import { getCopy } from "@/content/copy";
 import { getPrograms } from "@/content/programs";
 import { SITE_URL } from "@/lib/seo";
 import { getSite, RADIO_FOUNDED_YEAR } from "@/lib/site";
 
 export async function GET() {
-  const [site, programs] = await Promise.all([
+  const [site, programs, trCopy, enCopy] = await Promise.all([
     getSite("tr"),
     getPrograms("tr"),
+    getCopy("tr"),
+    getCopy("en"),
   ]);
 
   const lines = [
@@ -18,6 +21,7 @@ export async function GET() {
     "- Yayın / Broadcast: 7/24 canlı internet radyosu (Radio.co)",
     `- Stüdyo / Studio: ${site.address}`,
     `- İletişim / Contact: ${site.email} · ${site.phone}`,
+    `- Telefon notu / Phone note: ${trCopy.iletisim.phoneNotice} / ${enCopy.iletisim.phoneNotice}`,
     "- Üniversite / University: Özyeğin Üniversitesi — https://www.ozyegin.edu.tr",
     "",
     "## Sayfalar / Pages",
