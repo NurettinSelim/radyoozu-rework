@@ -3,9 +3,10 @@ import { getTranslations } from "next-intl/server";
 
 import { SocialLinks } from "@/components/social-links";
 import { getSite } from "@/lib/site";
+import { getCopy } from "@/content/copy";
 
 export async function SiteFooter() {
-  const [site, t] = await Promise.all([getSite(), getTranslations("Footer")]);
+  const [site, t, copy] = await Promise.all([getSite(), getTranslations("Footer"), getCopy()]);
   const year = new Date().getFullYear();
   return (
     <footer className="mt-auto border-t border-white/5 bg-background/50">
@@ -23,6 +24,9 @@ export async function SiteFooter() {
             >
               {site.phone}
             </Link>
+          </p>
+          <p className="max-w-sm text-xs text-pretty text-foreground/60">
+            {copy.iletisim.phoneNotice}
           </p>
         </div>
         <div className="flex flex-col items-start gap-4 md:items-end">
