@@ -79,7 +79,7 @@ For local configuration, copy `.env.example` to `.env.local`, or run `vercel lin
 
 ## Runtime/Tooling Preferences
 
-- Use Node.js 20.9+ and npm. `package-lock.json` is lockfile version 3; do not switch to Bun, pnpm, or Yarn or create another lockfile.
+- Use Node.js 22+ and npm. `package-lock.json` is lockfile version 3; do not switch to Bun, pnpm, or Yarn or create another lockfile.
 - This is Next.js 16.2.9, not an older App Router version. Before using or changing a Next.js API, read the relevant bundled guide in `node_modules/next/dist/docs/` and follow current deprecations.
 - Tailwind CSS v4 runs through `@tailwindcss/postcss`; ESLint 9 uses flat config. No formatter is enforced, so preserve surrounding formatting.
 - Vercel Git integration deploys `main` to production and feature branches to previews. Use `<type>/<slug>` branch names such as `feat/program-search` or `fix/player-reconnect`.

@@ -14,7 +14,7 @@ welcome — bug fixes, accessibility improvements, docs, and features.
 
 ## Getting set up
 
-Prerequisites: **Node.js 20+** and **npm**.
+Prerequisites: **Node.js 22+** and **npm**.
 
 ```bash
 git clone https://github.com/<your-fork>/radyoozu-rework.git
