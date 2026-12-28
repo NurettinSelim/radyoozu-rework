@@ -19,7 +19,7 @@ Website for **Radyo ÖzÜ**, the student radio station of [Özyeğin University]
 
 ## Local setup
 
-**Prerequisites:** Node.js 20+, npm, a Vercel account (for Blob + env vars).
+**Prerequisites:** Node.js 22+, npm, a Vercel account (for Blob + env vars).
 
 ```bash
 git clone https://github.com/NurettinSelim/radyoozu-rework.git
