@@ -21,7 +21,7 @@ export async function HomeInfoPanel() {
   const [site, copy] = await Promise.all([getSite(), getCopy()]);
   const info = copy.home.info;
   return (
-    <section className="mt-24 overflow-hidden rounded-[28px] border border-white/10 bg-white/3 p-6 sm:p-8">
+    <section className="overflow-hidden rounded-[28px] border border-white/10 bg-white/3 p-6 sm:p-8">
       <div className="relative grid gap-8 md:grid-cols-2 md:gap-10">
         <div className="md:pr-10">
           <p className="text-xs uppercase tracking-widest text-foreground/50">

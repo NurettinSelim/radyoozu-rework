@@ -1,15 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
+import { SnowPile, type Ledge } from "./snow-pile";
 import { useFestive } from "./use-festive";
 
-/** A stretch of a letter's upper contour that can hold snow, in canvas CSS px. */
-type Ledge = { x: number[]; y: number[]; depth: number[] };
-
-const GROW_MS = 12_000;
-const REDRAW_MS = 50;
-const MAX_DPR = 2;
 const ALPHA_THRESHOLD = 128;
 // Relative to the font size, so the drift scales with the responsive heading.
 const DEPTH_EM = 0.095;
@@ -17,16 +10,16 @@ const SHOULDER_EM = 0.07;
 const MIN_LEDGE_EM = 0.09;
 // Narrow ledges carry a low mound instead of a spike.
 const MAX_DEPTH_PER_WIDTH = 0.36;
-const OVERLAP_EM = 0.02;
 // Contour steps steeper than this (rise over run) shed their snow.
 const MAX_SLOPE = 1.6;
 
-/** Reads the top contour of every letter in `host`, relative to `canvas`. */
-function findLedges(host: HTMLElement, canvas: HTMLCanvasElement, dpr: number) {
+/** Reads the top contour of every letter in the heading around `canvas`. */
+function traceLetters(canvas: HTMLCanvasElement, dpr: number) {
   const ledges: Ledge[] = [];
+  const host = canvas.parentElement;
   const scratch = document.createElement("canvas");
   const ctx = scratch.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return ledges;
+  if (!host || !ctx) return ledges;
 
   const style = getComputedStyle(host);
   const fontSize = parseFloat(style.fontSize);
@@ -119,87 +112,9 @@ function findLedges(host: HTMLElement, canvas: HTMLCanvasElement, dpr: number) {
   });
 }
 
-function SnowOnLetters() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const host = canvas?.parentElement;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !host || !ctx) return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const startedAt = performance.now();
-    let ledges: Ledge[] = [];
-    let overlap = 0;
-    let timer = 0;
-    let disposed = false;
-
-    const paint = () => {
-      const progress = reducedMotion.matches
-        ? 1
-        : Math.min(1, (performance.now() - startedAt) / GROW_MS);
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      ctx.beginPath();
-      for (const { x, y, depth } of ledges) {
-        ctx.moveTo(x[0], y[0]);
-        for (let i = 0; i < x.length; i++) {
-          ctx.lineTo(x[i], y[i] - depth[i] * progress);
-        }
-        // Reach slightly into the letter so no seam shows along its edge.
-        for (let i = x.length - 1; i >= 0; i--) {
-          ctx.lineTo(x[i], y[i] + Math.min(overlap, depth[i] * progress * 4));
-        }
-        ctx.closePath();
-      }
-      ctx.fill();
-      if (progress === 1) window.clearInterval(timer);
-    };
-
-    const layout = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#f8fafc";
-      overlap = parseFloat(getComputedStyle(host).fontSize) * OVERLAP_EM;
-      ledges = findLedges(host, canvas, dpr);
-      paint();
-    };
-
-    // `paint` stops the timer once the snow is fully grown.
-    const grow = () => {
-      window.clearInterval(timer);
-      timer = window.setInterval(paint, REDRAW_MS);
-    };
-
-    const observer = new ResizeObserver(layout);
-    // Measuring before the web font is ready would trace the fallback font.
-    document.fonts.ready.then(() => {
-      if (disposed) return;
-      observer.observe(canvas);
-      grow();
-    });
-    reducedMotion.addEventListener("change", grow);
-
-    return () => {
-      disposed = true;
-      window.clearInterval(timer);
-      observer.disconnect();
-      reducedMotion.removeEventListener("change", grow);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="pointer-events-none absolute -top-3 left-0 h-[calc(100%+0.75rem)] w-full"
-    />
-  );
-}
-
 /** Snow that slowly piles up on the parent heading's letters. Parent must be `relative`. */
 export function TitleSnow() {
-  return useFestive() ? <SnowOnLetters /> : null;
+  return useFestive() ? (
+    <SnowPile trace={traceLetters} className="-top-3 h-[calc(100%+0.75rem)]" />
+  ) : null;
 }
