@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { SpotifyIcon } from "@/components/social-links";
 import { HomeInfoPanel } from "@/components/home-info-panel";
 import { LivePlayer } from "@/components/live-player";
+import { SnowCap } from "@/components/festive/decorations";
+import { TitleSnow } from "@/components/festive/title-snow";
 import { Link } from "@/i18n/navigation";
 import { getCopy } from "@/content/copy";
 import { getSite } from "@/lib/site";
@@ -38,9 +40,10 @@ export default async function HomePage({ params }: Props) {
             <Headphones className="size-3.5" />
             {c.eyebrow}
           </span>
-          <h1 className="enter-rise enter-delay-1 mt-6 text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl md:text-7xl">
+          <h1 className="enter-rise enter-delay-1 relative mt-6 text-5xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-6xl md:text-7xl">
             {site.brand.prefix}
             <span className="text-primary">{site.brand.accent}</span>
+            <TitleSnow />
           </h1>
           <p className="enter-rise enter-delay-2 mt-6 max-w-xl text-base leading-relaxed text-pretty text-foreground/70 sm:text-lg">
             {c.tagline}
@@ -74,8 +77,9 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <div className="enter-rise enter-delay-3">
+          <div className="enter-rise enter-delay-3 relative">
             <LivePlayer />
+            <SnowCap />
           </div>
           <a
             href={site.phoneHref}

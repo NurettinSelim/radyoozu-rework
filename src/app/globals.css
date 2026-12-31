@@ -209,6 +209,49 @@
     animation: countdown-pop 250ms cubic-bezier(0.2, 0, 0, 1) forwards;
   }
 
+  @keyframes festive-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .festive-garland {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cpath d='M0 1Q48 13 96 1' fill='none' stroke='%23fff' stroke-opacity='.28'/%3E%3C/svg%3E")
+      0 0 / 96px 20px repeat-x;
+  }
+
+  .festive-garland > span {
+    position: absolute;
+    inset: 0;
+    background-size: 96px 20px;
+    background-repeat: repeat-x;
+    animation: festive-twinkle 2.4s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  .festive-garland > span:nth-child(1) {
+    background-image: radial-gradient(circle at 12px 7px, #e5484d 0 3px, rgb(229 72 77 / 35%) 3.5px, transparent 8px);
+  }
+
+  .festive-garland > span:nth-child(2) {
+    background-image: radial-gradient(circle at 36px 10px, #f5c542 0 3px, rgb(245 197 66 / 35%) 3.5px, transparent 8px);
+    animation-delay: -0.6s;
+  }
+
+  .festive-garland > span:nth-child(3) {
+    background-image: radial-gradient(circle at 60px 10px, #3fb96b 0 3px, rgb(63 185 107 / 35%) 3.5px, transparent 8px);
+    animation-delay: -1.2s;
+  }
+
+  .festive-garland > span:nth-child(4) {
+    background-image: radial-gradient(circle at 84px 7px, #6aa9ff 0 3px, rgb(106 169 255 / 35%) 3.5px, transparent 8px);
+    animation-delay: -1.8s;
+  }
+
 
   .enter-delay-1 {
     animation-delay: 80ms;
@@ -245,6 +288,10 @@
     .score-pop,
     .hit-ring {
       opacity: 0;
+    }
+
+    .festive-garland > span {
+      animation: none;
     }
   }
 }
