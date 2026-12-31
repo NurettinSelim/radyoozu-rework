@@ -89,6 +89,8 @@ For local configuration, copy `.env.example` to `.env.local`, or run `vercel lin
 
 No automated test framework, test files, or coverage requirement is configured; do not claim `npm test` coverage. CI (`.github/workflows/ci.yml`) runs `lint` and `build` on every PR, and `lint-and-build` is a required check on `main`. Dependabot PRs auto-merge when patch/minor (or a critical CVSS ≥ 9 security fix) once CI passes (`.github/workflows/dependabot-auto-merge.yml`).
 
+When a change is finished and verified, always push its branch and open a PR without waiting to be asked. Merge only when the user asks: merging to `main` deploys to production.
+
 Before a PR:
 
 1. Run `npm run lint`.
@@ -96,3 +98,11 @@ Before a PR:
 3. Exercise the changed behavior in a browser and record exact manual checks in the PR.
 
 For public UI changes, check Turkish and `/en`, desktop and mobile layouts, and the real interactive path rather than only page load. For admin or Spotify changes, use configured credentials and verify authorization, validation failures, persistence, and the public read-after-write result. Vercel preview deployments are the normal integration-check environment.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
