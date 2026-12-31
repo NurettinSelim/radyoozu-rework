@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SpotifyIcon } from "@/components/social-links";
 import { HomeInfoPanel } from "@/components/home-info-panel";
 import { LivePlayer } from "@/components/live-player";
-import { SnowCap } from "@/components/festive/decorations";
+import { CardSnow } from "@/components/festive/card-snow";
 import { TitleSnow } from "@/components/festive/title-snow";
 import { Link } from "@/i18n/navigation";
 import { getCopy } from "@/content/copy";
@@ -79,7 +79,7 @@ export default async function HomePage({ params }: Props) {
         <div className="flex flex-col gap-3">
           <div className="enter-rise enter-delay-3 relative">
             <LivePlayer />
-            <SnowCap />
+            <CardSnow seed={1} />
           </div>
           <a
             href={site.phoneHref}
@@ -101,8 +101,9 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      <div className="enter-rise enter-delay-5">
+      <div className="enter-rise enter-delay-5 relative mt-24">
         <HomeInfoPanel />
+        <CardSnow seed={4} />
       </div>
       <div className="mt-3 flex justify-end">
         <Link

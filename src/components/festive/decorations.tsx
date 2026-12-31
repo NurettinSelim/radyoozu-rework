@@ -43,21 +43,3 @@ export function SantaHat() {
     </svg>
   );
 }
-
-/** Snow drift on the top edge of the home hero player card. Parent must be `relative`. */
-export function SnowCap() {
-  if (!useFestive()) return null;
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 400 20"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute left-6 -top-[7px] h-5 w-[calc(100%-3rem)]"
-    >
-      <path
-        d="M0 9 C10 2 40 1 70 3 C110 0 150 2 200 2 C250 0 300 1 340 3 C370 2 392 4 400 9 C400 13 392 14 386 12 C378 10 372 12 366 15 C360 19 350 18 346 13 C340 9 326 10 318 12 C306 15 300 11 290 11 C276 11 272 17 262 17 C252 17 250 11 240 11 C222 11 216 13 204 13 C190 13 188 19 178 19 C168 19 168 12 156 11 C140 10 132 13 120 13 C108 13 106 16 98 16 C90 16 88 11 78 11 C64 11 58 14 48 14 C38 14 36 18 28 18 C20 18 20 12 12 12 C6 12 0 13 0 9 Z"
-        fill="#f8fafc"
-      />
-    </svg>
-  );
-}
