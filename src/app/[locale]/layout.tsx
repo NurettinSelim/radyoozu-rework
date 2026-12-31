@@ -13,6 +13,7 @@ import { ConsentProvider } from "@/components/analytics/consent-context";
 import { Analytics } from "@/components/analytics/analytics";
 import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { StructuredData } from "@/components/structured-data";
+import { Snowfall } from "@/components/festive/snowfall";
 import { SITE_URL } from "@/lib/seo";
 import { getSite } from "@/lib/site";
 import { getPrograms } from "@/content/programs";
@@ -79,6 +80,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               "radial-gradient(60% 40% at 15% 0%, rgba(187,32,93,0.14) 0%, transparent 60%), radial-gradient(50% 40% at 100% 100%, rgba(70,33,85,0.22) 0%, transparent 55%)",
           }}
         />
+        <Snowfall />
         <NextIntlClientProvider>
           <ConsentProvider>
             <LivePlayerProvider

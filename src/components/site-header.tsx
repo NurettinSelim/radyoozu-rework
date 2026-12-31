@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Menu } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Garland, SantaHat } from "@/components/festive/decorations";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -67,14 +68,17 @@ export function SiteHeader({ nav, brand }: Props) {
           href="/"
           className="group flex items-center gap-2 font-semibold tracking-tight"
         >
-          <Image
-            src="/radyoozu-logo.png"
-            alt=""
-            width={40}
-            height={40}
-            priority
-            className="size-10 shrink-0 rounded-md object-contain outline outline-1 -outline-offset-1 outline-white/10"
-          />
+          <span className="relative size-10 shrink-0">
+            <Image
+              src="/radyoozu-logo.png"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="block size-10 rounded-md object-contain outline outline-1 -outline-offset-1 outline-white/10"
+            />
+            <SantaHat />
+          </span>
           <span className="text-base">
             {brand.prefix}
             <span className="text-primary">{brand.accent}</span>
@@ -165,6 +169,7 @@ export function SiteHeader({ nav, brand }: Props) {
           </div>
         </div>
       </div>
+      <Garland />
     </header>
   );
 }

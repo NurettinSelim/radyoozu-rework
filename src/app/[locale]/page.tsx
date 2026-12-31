@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SpotifyIcon } from "@/components/social-links";
 import { HomeInfoPanel } from "@/components/home-info-panel";
 import { LivePlayer } from "@/components/live-player";
+import { SnowCap } from "@/components/festive/decorations";
 import { Link } from "@/i18n/navigation";
 import { getCopy } from "@/content/copy";
 import { getSite } from "@/lib/site";
@@ -74,8 +75,9 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <div className="enter-rise enter-delay-3">
+          <div className="enter-rise enter-delay-3 relative">
             <LivePlayer />
+            <SnowCap />
           </div>
           <a
             href={site.phoneHref}
